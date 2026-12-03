@@ -46,7 +46,7 @@ else{
   b.disabled=true;b.textContent='저장하는 중…';m.textContent='';
   try{const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({...D,n,by:t})});const j=await r.json();
    if(!j.ok)throw new Error(j.error||'저장 실패');
-   b.textContent='저장 완료';m.innerHTML=`<div class="ok">${esc(n)} 학생 상담을 저장했어요</div>이 창은 닫아도 돼요.<div class="links"><a href="list.html#${D.b==='h'?'h':'s'}">저장 목록 보기</a></div>`;
+   b.textContent='저장 완료';m.innerHTML=`<div class="ok">${esc(n)} 학생 상담을 저장했어요</div>이 창은 닫아도 돼요.<div class="links"><a href="https://docs.google.com/spreadsheets/d/1mW_lr2Oime6ox2OfaKy805t2FsDqpLLV10KK7w0oZNM/edit?usp=sharing" target="_blank" rel="noopener">저장된 거 확인하기</a></div>`;
   }catch(e){b.disabled=false;b.textContent='다시 저장하기';m.innerHTML='<span class="err">저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</span>'}
  };
 }

@@ -1,2 +1,2 @@
-// 구글 Apps Script 웹 앱 주소 (배포 후 받은 주소를 넣어요)
-const SCRIPT_URL = '';
+// 구글 Apps Script 웹 앱 주소
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhplgQbix76ha5jiCoXRX-ItNf4BgneHhZ-bAmLAHDxRD5WhxeQkQbBUHoIR1-_mEN/exec';
