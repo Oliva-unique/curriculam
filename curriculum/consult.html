@@ -61,10 +61,10 @@ function decode(h){try{const m=h.match(/d=([A-Za-z0-9_-]+)/);if(!m)return null;l
  const bin=atob(s),u=new Uint8Array([...bin].map(c=>c.charCodeAt(0)));return JSON.parse(new TextDecoder().decode(u))}catch(e){return null}}
 const cov=(id,t)=>{const c=(typeof A!=='undefined'&&A.cov&&A.cov[id])||null;return c?`<img src="${c}" alt="">`:`<span class="nc"></span>`};
 const bk=x=>`<div class="bk">${cov(x[0])}<span>${esc(x[1])}</span></div>`;
-const TAG={'기초다지기':'t-base','심화':'t-up','맞춤':'t-fit'};
+const TAG={'보강 필요':'t-base','기초다지기':'t-base','적정':'t-fit','심화':'t-up','맞춤':'t-fit'};
 function render(D){
  const lt=(D.lt||[]).map(r=>`<div class="lc"><div class="a">${esc(r[0])}</div><div class="s">${esc(r[1])}</div><div class="bar">${TIERS.map((_,i)=>`<span class="${i<=r[2]?'on':''}"></span>`).join('')}</div><div class="tr">${esc(TIERS[r[2]]||'')}${r[3]?` · 적정 <b>${esc(r[3])}</b>`:''}</div></div>`).join('');
- const rows=(D.rows||[]).map(r=>`<div class="row"><div class="a">${esc(r[0])}</div><div class="bks old">${r[1].map(bk).join('')||'<span class="none">—</span>'}</div><div class="arr">›</div><div class="bks new">${r[2].map((x,i)=>i===0&&r[3]&&r[3]!=='유지'?bk(x).replace('</span></div>',`<span class="tag ${TAG[r[3]]||'t-fit'}">${esc(r[3])}</span></span></div>`):bk(x)).join('')||'<span class="none">—</span>'}</div></div>`).join('');
+ const rows=(D.rows||[]).map(r=>`<div class="row"><div class="a">${esc(r[0])}</div><div class="bks old">${r[1].map(bk).join('')||'<span class="none">—</span>'}</div><div class="arr">›</div><div class="bks new">${r[2].map((x,i)=>i===0&&r[3]&&r[3]!=='유지'&&r[0]!=='듣기'?bk(x).replace('</span></div>',`<span class="tag ${TAG[r[3]]||'t-fit'}">${esc(r[3]==='기초다지기'?'보강 필요':r[3]==='맞춤'?'적정':r[3])}</span></span></div>`):bk(x)).join('')||'<span class="none">—</span>'}</div></div>`).join('');
  const sem=(D.sem||[]).map(s=>`<div class="sem"><b>${esc(s[0])}</b><small>${esc(s[1]||'')}</small><div class="bs">${s[2].map(x=>`<div>${cov(x[0])}${esc(x[1])}</div>`).join('')||'<span class="none">—</span>'}</div></div>`).join('');
  const H=D.b==='h';
  $('#out').innerHTML=`<div class="pg">

@@ -39,7 +39,7 @@ document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{br=b.dataset.
 $('#q').oninput=draw;
 (async()=>{if(!SCRIPT_URL){$('#m').textContent='저장할 시트가 아직 연결되지 않았어요.';return}
  const t=setTimeout(()=>{$('#m').textContent='목록을 불러오는 데 시간이 걸리고 있어요…'},10000);
- try{const r=await fetch(SCRIPT_URL);const j=await r.json();clearTimeout(t);if(!j.ok)throw 0;rows=j.rows||[];draw()}
+ try{const r=await fetch(SCRIPT_URL+'?f=json');const j=await r.json();clearTimeout(t);if(!j.ok)throw 0;rows=j.rows||[];draw()}
  catch(e){clearTimeout(t);$('#m').textContent='목록을 불러오지 못했어요. 새로고침해 주세요.'}})();
 }
 </script>
