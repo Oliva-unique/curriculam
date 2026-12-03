@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상담 저장 목록 · UNIQUE ENGLISH</title>
+<style>
+@font-face{font-family:SUIT;src:url(fonts/SUIT-400.otf);font-weight:400}
+@font-face{font-family:SUIT;src:url(fonts/SUIT-700.otf);font-weight:700}
+@font-face{font-family:SUIT;src:url(fonts/SUIT-900.otf);font-weight:900}
+:root{--g:#1f3d22;--hl:#ffd84d;--mut:#5f735e;--line:#ece6d6}
+*{box-sizing:border-box;margin:0}
+body{font-family:SUIT,'Apple SD Gothic Neo',sans-serif;background:#fbf8f0;color:#1f2d1f}
+.top{background:var(--g);color:#fff;padding:22px max(5vw,16px) 18px}.top small{font-size:12px;font-weight:800;color:var(--hl)}.top h1{font-size:24px;font-weight:900;margin-top:4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:14px max(5vw,16px);align-items:center}
+.bar input{flex:1;min-width:180px;font:700 16px SUIT,sans-serif;padding:11px 14px;border:1.5px solid #d9e0d5;border-radius:12px;background:#fff}
+.bar button{font:800 14px SUIT,sans-serif;border:0;border-radius:99px;padding:10px 15px;background:#eef3ec;color:var(--g);cursor:pointer}.bar button.on{background:var(--g);color:#fff}
+.list{padding:0 max(5vw,16px) 40px;display:grid;gap:8px;max-width:900px}
+.it{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+.it b{font-size:17px;font-weight:900}.it .meta{font-size:13px;color:var(--mut)}.it .br{font-size:11px;font-weight:900;background:#eef3ec;color:var(--g);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.it a{grid-row:span 2;font:900 14px SUIT,sans-serif;background:var(--hl);color:var(--g);border-radius:12px;padding:11px 14px;text-decoration:none;white-space:nowrap}
+.msg{padding:30px max(5vw,16px);color:var(--mut);font-size:15px}
+</style>
+<script src="config.js?v=1"></script>
+</head><body>
+<div class="top"><small>UNIQUE ENGLISH · 커리큘럼 맵</small><h1>상담 저장 목록</h1></div>
+<div class="bar"><input id="q" placeholder="학생 이름·선생님 이름 검색"><button data-b="" >전체</button><button data-b="s">사직</button><button data-b="h">해운대</button></div>
+<div class="list" id="l"></div><div class="msg" id="m">불러오는 중…</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=s=>{const u=new TextEncoder().encode(s);let b='';u.forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+let rows=[],br=(location.hash.match(/^#([hs])$/)||[])[1]||'';
+const fmt=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function draw(){document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.b===br));
+ const q=$('#q').value.trim();const want=br==='h'?'해운대':br==='s'?'사직':'';
+ const list=rows.filter(r=>(!want||r.br===want)&&(!q||String(r.n).includes(q)||String(r.by).includes(q)));
+ $('#l').innerHTML=list.map(r=>`<div class="it"><div><b>${esc(r.n)}</b><span class="br">${esc(r.br)}</span></div><a href="consult.html#d=${enc(r.d||'{}')}" target="_blank" rel="noopener">상담 자료 보기</a><div class="meta">${esc(r.g)}${r.t?' · '+esc(r.t):''} · ${esc(fmt(r.at))}${r.by?' · '+esc(r.by)+' 선생님':''}</div></div>`).join('');
+ $('#m').textContent=list.length?'':rows.length?'검색 결과가 없어요.':'아직 저장된 상담이 없어요.'}
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{br=b.dataset.b;draw()});
+$('#q').oninput=draw;
+(async()=>{if(!SCRIPT_URL){$('#m').textContent='저장할 시트가 아직 연결되지 않았어요.';return}
+ const t=setTimeout(()=>{$('#m').textContent='목록을 불러오는 데 시간이 걸리고 있어요…'},10000);
+ try{const r=await fetch(SCRIPT_URL);const j=await r.json();clearTimeout(t);if(!j.ok)throw 0;rows=j.rows||[];draw()}
+ catch(e){clearTimeout(t);$('#m').textContent='목록을 불러오지 못했어요. 새로고침해 주세요.'}})();
+}
+</script>
+</body></html>
