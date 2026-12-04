@@ -33,11 +33,11 @@ let by='';try{by=localStorage.getItem('ue-teacher')||''}catch(e){}
 if(!D){c.innerHTML='<div class="ey">UNIQUE ENGLISH</div><h1>상담 저장</h1><p class="msg">커리큘럼 맵의 <b>저장</b> 버튼으로 들어오면 학생 상담 내용을 저장할 수 있어요.</p>'}
 else{
  const br=D.b==='h'?'해운대':'사직';
- c.innerHTML=`<div class="ey">UNIQUE ENGLISH ${br} · 커리큘럼 맵</div><h1>상담 내용 저장</h1>
+ c.innerHTML=`<div class="ey">UNIQUE ENGLISH ${br} · 커리큘럼 맵</div><h1>${D.rid?'상담 기록 수정':'상담 내용 저장'}</h1>${D.rid?'<p class="msg" style="margin:-4px 0 12px">상담 저장 현황에서 불러온 학생이에요. 저장하면 <b>기존 기록이 바뀌어요.</b></p>':''}
  <dl><dt>학년·학기</dt><dd>${esc(D.base||'')}</dd><dt>레벨테스트</dt><dd>${esc(D.t||'입력 안 함')}</dd><dt>맞춤 교재</dt><dd>${(D.sem||[]).reduce((a,s)=>a+(s[2]||[]).length,0)}권</dd></dl>
  <label for="n">학생 이름</label><input id="n" value="${esc(D.n||'')}" placeholder="학생 이름">
  <label for="by">저장하는 선생님</label><input id="by" value="${esc(by)}" placeholder="선생님 이름">
- <button id="sv">저장하기</button><div class="msg" id="m"></div>`;
+ <button id="sv">${D.rid?'수정 저장하기':'저장하기'}</button><div class="msg" id="m"></div>`;
  $('#sv').onclick=async()=>{
   const n=$('#n').value.trim(),t=$('#by').value.trim(),m=$('#m'),b=$('#sv');
   if(!n){m.innerHTML='<span class="err">학생 이름을 넣어 주세요.</span>';$('#n').focus();return}
@@ -46,7 +46,7 @@ else{
   b.disabled=true;b.textContent='저장하는 중…';m.textContent='';
   try{const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({...D,n,by:t})});const j=await r.json();
    if(!j.ok)throw new Error(j.error||'저장 실패');
-   b.textContent='저장 완료';m.innerHTML=`<div class="ok">${esc(n)} 학생 상담을 저장했어요</div>이 창은 닫아도 돼요.<div class="links"><a href="${SCRIPT_URL}" target="_blank" rel="noopener">저장된 거 확인하기</a></div>`;
+   b.textContent=j.updated?'수정 완료':'저장 완료';m.innerHTML=`<div class="ok">${esc(n)} 학생 상담을 ${j.updated?'수정':'저장'}했어요</div>이 창은 닫아도 돼요.<div class="links"><a href="${SCRIPT_URL}" target="_blank" rel="noopener">저장된 거 확인하기</a></div>`;
   }catch(e){b.disabled=false;b.textContent='다시 저장하기';m.innerHTML='<span class="err">저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</span>'}
  };
 }
