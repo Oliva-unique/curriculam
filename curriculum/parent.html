@@ -42,8 +42,11 @@ td.e{color:#c9cfc5}
 .empty{max-width:520px;margin:60px auto;background:#fff;border-radius:16px;padding:28px;font-size:16px;line-height:1.6}
 @media screen and (max-width:820px){.pg{width:auto;min-height:0;margin:0;padding:5vw 4vw 80px;box-shadow:none}.info{grid-template-columns:1fr 1fr}.sc{grid-template-columns:1fr}.ft{left:4vw;right:4vw;flex-direction:column;gap:2px}th:first-child{width:18mm}}
 @media print{body{background:#fff}.tool{display:none}.pg{margin:0;box-shadow:none;width:210mm;height:297mm;min-height:0;overflow:hidden}}
+.pg.dense h2{margin:4.6mm 0 2mm}.pg.dense .info{margin:3.6mm 0 0}.pg.dense h1{margin:4.4mm 0 1mm;font-size:18pt}.pg.dense td{padding:1.8mm 2mm}.pg.dense .sub{gap:2mm}.pg.dense .sc{padding:2.4mm 3.2mm}.pg.dense .bk{grid-template-columns:9mm 1fr;gap:2.4mm}.pg.dense .bk img,.pg.dense .bk .nc{width:9mm;height:12.4mm}.pg.dense .bk+.bk{margin-top:1.6mm;padding-top:1.6mm}.pg.dense .bk b{font-size:9.8pt}.pg.dense .bk p{font-size:8.2pt;line-height:1.42;margin-top:.4mm}.pg.dense .note{margin-top:3mm;padding:2.4mm 3.2mm;font-size:8.4pt}
+.pg.long .ft{position:static;margin-top:6mm}
+@media print{.pg.long{height:auto!important;min-height:297mm;overflow:visible!important}.sc,.sem,table,.lt>div{break-inside:avoid}}
 </style>
-<script src="data.js?v=1203"></script>
+<script src="data.js?v=1205"></script>
 </head><body>
 <div class="tool"><span>인쇄 버튼을 누르면 A4로 인쇄하거나 PDF로 저장할 수 있어요.</span><button id="pr">인쇄 · PDF 저장</button></div>
 <main id="out"></main>
@@ -56,23 +59,31 @@ function decode(h){try{const m=h.match(/d=([A-Za-z0-9_-]+)/);if(!m)return null;l
 const cov=id=>{const c=(typeof A!=='undefined'&&A.cov&&id&&A.cov[id])||null;return c?`<img src="${c}" alt="">`:'<span class="nc"></span>'};
 const KC={'비대면 영상 강의':'v','개별 진도':'p','듣기 (Classcard)':'l','구문법 Test':'t'};
 const AREA_NOTE={'단어':'단어 총 Test로 확인','구문·구문법':'비대면 영상 강의','구문':'비대면 영상 강의','독해':'개별 진도','듣기':'Classcard'};
-function sched(D){const days=['월','수','금'],L=D.sched||[];if(!L.length)return '<p class="none">이 반의 시간표는 학원에서 따로 안내해 드려요.</p>';
+function sched(D){const L=D.sched||[],DY=['월','화','수','목','금','토','일'],dd=DY.filter(d=>L.some(x=>x[0]===d)),days=dd.length?dd:['월','수','금'];if(!L.length)return '<p class="none">이 반의 시간표는 학원에서 따로 안내해 드려요.</p>';
  const times=[...new Set(L.map(x=>x[1]+'–'+x[2]))].sort();
- return `<table><thead><tr><th>시간</th>${days.map(d=>`<th>${d}요일</th>`).join('')}</tr></thead><tbody>${times.map(t=>`<tr><td>${t.replace('–','<br>~ ')}</td>${days.map(d=>{const x=L.find(y=>y[0]===d&&y[1]+'–'+y[2]===t);return x?`<td><b>${esc(x[3])}</b>${x[5]?`<small>${esc(x[5])}</small>`:''}${x[4]&&x[4]!=='수업'?`<span class="k ${KC[x[4]]||''}">${esc(x[4])}</span>`:''}</td>`:'<td class="e">—</td>'}).join('')}</tr>`).join('')}</tbody></table>`}
+ return `<table><thead><tr><th>시간</th>${days.map(d=>`<th>${d}요일</th>`).join('')}</tr></thead><tbody>${times.map(t=>`<tr><td>${t.replace('–','<br>~ ')}</td>${days.map(d=>{const xs=L.filter(y=>y[0]===d&&y[1]+'–'+y[2]===t),x=xs[0];return x?`<td><b>${xs.map(y=>esc(y[3])).join('<br>')}</b>${x[5]?`<small>${esc(x[5])}</small>`:''}${x[4]&&x[4]!=='수업'?`<span class="k ${KC[x[4]]||''}">${esc(x[4])}</span>`:''}</td>`:'<td class="e">—</td>'}).join('')}</tr>`).join('')}</tbody></table>`}
 function subjects(D){return `<div class="sub">${(D.subj||[]).map(s=>`<div class="sc"><div class="a">${esc(s.a)}${AREA_NOTE[s.a]?`<small>${esc(AREA_NOTE[s.a])}</small>`:''}</div><div>${s.b&&s.b.length?s.b.map(b=>`<div class="bk">${cov(b[0])}<div><b>${esc(b[1])}</b>${b[2]?`<p>${esc(b[2])}</p>`:''}</div></div>`).join(''):`<p class="none">${esc(s.none||'이번 학기에는 수업이 없어요.')}</p>`}</div></div>`).join('')}</div>`}
 function render(D){const H=D.b==='h',E=D.k==='e',nm=esc(D.n||'우리 아이');
  const lead=E?`${esc(D.gs||'')}${D.cls?' '+esc(D.cls)+'반':''}은 반 전체가 같은 진도로 수업해요. 정규 수업은 <b>문법</b>과 <b>구문</b>이고, 아래 시간표와 과목 설명을 확인해 주세요.`:`레벨테스트와 상담으로 정한 <b>${nm} 학생의 맞춤 커리</b>에 따라, 과목마다 학생에게 맞는 교재로 수업해요.`;
  $('#out').innerHTML=`<div class="pg">
  <div class="hd"><img src="${typeof A!=='undefined'?A.logo:''}" alt="UNIQUE ENGLISH"><span class="br">${H?'해운대':'사직'}</span><span class="t">학부모 수업 안내</span></div>
  <h1>${nm} 학생 <em>${E?'수업 안내':'맞춤 수업 안내'}</em></h1><p class="lead">${lead}</p>
- <div class="info"><div><span>학년·학기</span><b>${esc(D.g||'')}</b></div><div><span>반</span><b>${esc(D.cls||'—')}</b></div><div><span>수업</span><b>주 3회${D.m?' · '+esc(D.m):''}</b></div><div><span>안내일</span><b>${esc(D.d||'')}</b></div></div>
- <h2><i>1</i>주간 시간표<small>월 · 수 · 금</small></h2>${sched(D)}
+ <div class="info"><div><span>학년·학기</span><b>${esc(D.g||'')}</b></div><div><span>반</span><b>${esc(D.cls||'—')}</b></div><div><span>수업</span><b>주 ${D.wk||3}회${D.m?' · '+esc(D.m):''}</b></div><div><span>안내일</span><b>${esc(D.d||'')}</b></div></div>
+ <h2><i>1</i>주간 시간표<small>${(()=>{const DY=['월','화','수','목','금','토','일'],dd=DY.filter(d=>(D.sched||[]).some(x=>x[0]===d));return (dd.length?dd:['월','수','금']).join(' · ')})()}</small></h2>${sched(D)}${D.tnote?`<p class="none" style="margin-top:2mm">${esc(D.tnote)}</p>`:''}
  <h2><i>2</i>${E?'문법 · 구문 수업 안내':'과목별 수업 안내'}<small>${E?'초4 ~ 초6 공통':'맞춤 커리 교재 기준'}</small></h2>${subjects(D)}
  ${E?'<div class="note">· <b>단어와 듣기</b>는 정규 수업 시간이 아니라, 단어 테스트와 Classcard 듣기로 따로 관리해요.<br>· 교재는 레벨테스트 결과와 반 수업 진행에 따라 바뀔 수 있어요.</div>':'<div class="note">· 교재는 레벨테스트 결과와 학생의 진도에 따라 바뀔 수 있어요.<br>· 시간표는 반 운영에 따라 바뀔 수 있으며, 바뀌면 따로 안내해 드려요.</div>'}
  <div class="ft"><span><b>UNIQUE ENGLISH ${H?'해운대':'사직'}</b> · ${H?'부산 해운대구 좌동순환로 178 한솔빌딩 5층':'부산 동래구 사직로70번길 56'}</span><span>문의 <b>${H?'051-703-0585':'051-791-0585'}</b></span></div>
- </div>`;document.title=`${D.n||'학생'} 수업 안내`}
+ </div>`;document.title=`${D.n||'학생'} 수업 안내`;fitA4()}
 function go(){const D=decode(location.hash);if(D){render(D);return}$('#out').innerHTML='<div class="empty"><h2>학부모 수업 안내</h2>커리큘럼 맵의 <b>학부모용</b> 버튼으로 들어오면 학생 안내문이 여기에 만들어져요.</div>'}
-$('#pr').onclick=()=>window.print();window.addEventListener('hashchange',go);go();
+$('#pr').onclick=()=>{fitA4();window.print()};
+/* A4 한 장에 맞추기: 넘치면 글자·표지를 줄이고, 그래도 넘치면 2쪽으로 이어서 인쇄(잘리지 않게) */
+function fitA4(){const p=document.querySelector('.pg');if(!p)return;p.classList.remove('dense','long');
+ const mm=p.getBoundingClientRect().width/210;if(mm<3)return;const lim=(297-21)*mm,t=p.getBoundingClientRect().top;
+ const need=()=>{let mx=0;[...p.children].forEach(e=>{if(e.classList.contains('ft'))return;mx=Math.max(mx,e.getBoundingClientRect().bottom-t)});return mx};
+ if(need()>lim){p.classList.add('dense');if(need()>lim)p.classList.add('long')}}
+window.addEventListener('beforeprint',fitA4);try{matchMedia('print').addEventListener('change',e=>{if(e.matches)fitA4()})}catch(e){}
+window.addEventListener('load',fitA4);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitA4);
+window.addEventListener('hashchange',go);go();
 }
 </script>
 </body></html>
