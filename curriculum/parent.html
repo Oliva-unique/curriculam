@@ -64,7 +64,7 @@ function sched(D){const L=D.sched||[],DY=['월','화','수','목','금','토','�
  return `<table><thead><tr><th>시간</th>${days.map(d=>`<th>${d}요일</th>`).join('')}</tr></thead><tbody>${times.map(t=>`<tr><td>${t.replace('–','<br>~ ')}</td>${days.map(d=>{const xs=L.filter(y=>y[0]===d&&y[1]+'–'+y[2]===t),x=xs[0];return x?`<td><b>${xs.map(y=>esc(y[3])).join('<br>')}</b>${x[5]?`<small>${esc(x[5])}</small>`:''}${x[4]&&x[4]!=='수업'?`<span class="k ${KC[x[4]]||''}">${esc(x[4])}</span>`:''}</td>`:'<td class="e">—</td>'}).join('')}</tr>`).join('')}</tbody></table>`}
 function subjects(D){return `<div class="sub">${(D.subj||[]).map(s=>`<div class="sc"><div class="a">${esc(s.a)}${AREA_NOTE[s.a]?`<small>${esc(AREA_NOTE[s.a])}</small>`:''}</div><div>${s.b&&s.b.length?s.b.map(b=>`<div class="bk">${cov(b[0])}<div><b>${esc(b[1])}</b>${b[2]?`<p>${esc(b[2])}</p>`:''}</div></div>`).join(''):`<p class="none">${esc(s.none||'이번 학기에는 수업이 없어요.')}</p>`}</div></div>`).join('')}</div>`}
 function render(D){const H=D.b==='h',E=D.k==='e',nm=esc(D.n||'우리 아이');
- const lead=E?`${esc(D.gs||'')}${D.cls?' '+esc(D.cls)+'반':''}은 반 전체가 같은 진도로 수업해요. 정규 수업은 <b>문법</b>과 <b>구문</b>이고, 아래 시간표와 과목 설명을 확인해 주세요.`:`레벨테스트와 상담으로 정한 <b>${nm} 학생의 맞춤 커리</b>에 따라, 과목마다 학생에게 맞는 교재로 수업해요.`;
+ const lead=E?`${esc(D.gs||'')}${D.cls?' '+esc(D.cls)+'반':''}은 반 전체가 같은 진도로 수업해요. 정규 수업은 <b>문법</b>과 <b>구문</b>이고, 아래 시간표와 과목 설명을 확인해 주세요.`:`${D.lt===false?'상담으로':'레벨테스트와 상담으로'} 정한 <b>${nm} 학생의 맞춤 커리</b>에 따라, 과목마다 학생에게 맞는 교재로 수업해요.`;
  $('#out').innerHTML=`<div class="pg">
  <div class="hd"><img src="${typeof A!=='undefined'?A.logo:''}" alt="UNIQUE ENGLISH"><span class="br">${H?'해운대':'사직'}</span><span class="t">학부모 수업 안내</span></div>
  <h1>${nm} 학생 <em>${E?'수업 안내':'맞춤 수업 안내'}</em></h1><p class="lead">${lead}</p>
