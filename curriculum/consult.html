@@ -22,6 +22,8 @@ h2 small{font-weight:600;color:var(--soft);font-size:8.6pt;margin-left:auto}
 .lc{background:#fff;border-radius:3mm;padding:3mm;border:1px solid var(--line)}
 .lc .a{font-size:9pt;font-weight:900}.lc .s{font-size:14.5pt;font-weight:900;margin:.8mm 0 1.6mm}.lc .s small{font-size:8pt;color:var(--soft);font-weight:700}
 .bar{display:flex;gap:.6mm}.bar span{flex:1;height:1.6mm;border-radius:1mm;background:#e7ebe3}.bar span.on{background:var(--g)}
+.lc .tr .rel{display:inline-block;font-size:7pt;font-weight:800;border-radius:99px;padding:.2mm 2mm;margin-left:1mm;white-space:nowrap}.rel.up{background:#e5edf8;color:#2c4f80}.rel.eq{background:#e6f1e6;color:#2b6b34}.rel.dn{background:#fde6df;color:#9a3a22}.lc .tr .adj{display:block;font-size:7pt;color:#8a6110;margin-top:.6mm}.lc .tr small{font-size:7pt}
+.lon{background:#fff7dc;border:1px solid #f0dc9a;border-radius:2.5mm;padding:2mm 3mm;font-size:8pt;color:#5b4a14;margin-bottom:2.2mm;line-height:1.45}.lon b{display:block;font-size:8.8pt;color:#3d3208}
 .lc .tr{font-size:8pt;color:var(--mut);margin-top:1.4mm;line-height:1.35}.lc .tr b{color:var(--g)}
 .cmp{display:flex;flex-direction:column;gap:1.8mm}
 .row{display:grid;grid-template-columns:15mm 1fr 6mm 1.15fr;align-items:center;background:#fff;border:1px solid var(--line);border-radius:3mm;padding:2.2mm 3mm}
@@ -102,7 +104,8 @@ function ttOf(D){if(D.tt)return D.tt;let gk=D.gk||'';if(!gk){const c=D.raw&&D.ra
  return{cls,rows,note:rows.length?'':'이 반 시간표는 따로 안내드려요.'}}
 const TAG={'보강 필요':'t-base','기초다지기':'t-base','적정':'t-fit','심화':'t-up','심화 가능':'t-up','심화':'t-up','맞춤':'t-fit'};
 function render(D){
- const lt=(D.lt||[]).map(r=>`<div class="lc"><div class="a">${esc(r[0])}</div><div class="s">${esc(r[1])}</div><div class="bar">${TIERS.map((_,i)=>`<span class="${i<=r[2]?'on':''}"></span>`).join('')}</div><div class="tr">${esc(TIERS[r[2]]||'')}${r[3]?` · 적정 <b>${esc(r[3])}</b>`:''}</div></div>`).join('');
+ const lt=(D.lt||[]).map(r=>`<div class="lc"><div class="a">${esc(r[0])}</div><div class="s">${esc(r[1])}</div><div class="bar">${TIERS.map((_,i)=>`<span class="${i<=r[2]?'on':''}"></span>`).join('')}</div><div class="tr">${esc(TIERS[r[2]]||'')}${D.lo?'<small> (응시 시험 기준)</small>':''}${r[3]?` · 적정 <b>${esc(r[3])}</b>`:''}${r[4]?`<span class="rel ${r[4]==='선행'?'up':r[4]==='보강'?'dn':'eq'}">학년 대비 ${esc(r[4])}</span>`:''}${r[5]?'<span class="adj">윗 학년 시험이라 학년 기본 교재부터로 판정</span>':''}</div></div>`).join('');
+ const loN=D.lo?`<div class="lon"><b>${D.lo>0?'윗 학년 시험 응시':'아래 학년 시험 응시'}</b>${esc(D.ln||'')} · 학생 ${esc(D.base||'')} — ${D.lo>0?'윗 학년 시험을 친 만큼 잘하는 경우로 보고, 점수가 낮아도 학년 기본 교재 아래로는 내리지 않았어요.':'아래 학년 시험이라 기준이 낮아요. 학생 학년과 비교해 보강 여부를 표시했고, 잘 나왔다면 본인 학년 시험으로 한 번 더 확인을 권해요.'}</div>`:'';
  const rowsOld=(D.rows||[]).map(r=>`<div class="row"><div class="a">${esc(r[0])}</div><div class="bks old">${r[1].map(bk).join('')||'<span class="none">—</span>'}</div><div class="arr">›</div><div class="bks new">${r[2].map((x,i)=>i===0&&r[3]&&r[3]!=='유지'&&r[0]!=='듣기'?bk(x).replace('</span></div>',`<span class="tag ${TAG[r[3]]||'t-fit'}">${esc(r[3]==='기초다지기'?'보강 필요':r[3]==='맞춤'?'적정':r[3]==='심화'?'심화 가능':r[3])}</span></span></div>`):bk(x)).join('')||'<span class="none">—</span>'}</div></div>`).join('');
  const tg=t=>t==='기초다지기'?'보강 필요':t==='맞춤'?'적정':t==='심화'?'심화 가능':t;
  const chg=(D.rows||[]).filter(r=>r[3]&&r[3]!=='유지'&&r[0]!=='듣기'),newTag={};chg.forEach(r=>(r[2]||[]).forEach(x=>newTag[x[0]]=r[3]));
@@ -114,7 +117,7 @@ function render(D){
  $('#out').innerHTML=`<div class="pg">
  <div class="hd"><img src="${typeof A!=='undefined'?A.logo:''}" alt="UNIQUE ENGLISH"><span class="br">${H?'해운대':'사직'}</span><span class="t">맞춤 커리큘럼 상담 자료</span></div>
  <div class="who"><span>학생<b>${esc(D.n||'—')}</b></span><span>학년<b>${esc(D.g||'')}</b></span>${D.t?`<span>응시<b>${esc(D.t)} 레벨테스트</b></span>`:''}${(()=>{const c=D.cls||(D.raw&&D.raw.cls)||(ttOf(D)||{}).cls||'';return c?`<span class="cl">배정 반<b>${esc(c)}</b></span>`:''})()}<span class="d">상담일<b>${esc(D.d||'')}</b></span></div>
- ${lt?`<h2><i>1</i>레벨테스트 결과<small>영역별 점수와 지금 맞는 교재</small></h2><div class="lt">${lt}</div>`:''}
+ ${lt?`<h2><i>1</i>레벨테스트 결과<small>영역별 점수와 지금 맞는 교재</small></h2>${loN}<div class="lt">${lt}</div>`:''}
  <h2><i>${lt?2:1}</i>맞춤 커리 진행 순서<small>${esc(D.base||'')} 기준 · ${esc(D.m||'')}</small></h2>${chgH}<div class="tl">${sem}</div><div class="ttn">※ 교재는 레벨테스트 결과에 따라 바뀔 수 있습니다.</div>
  <h2><i>${lt?3:2}</i>시간표 <span style="font-weight:700;font-size:9pt;color:var(--mut)">(배정 예상 반${TT.cls?' · <b style="color:var(--g)">'+esc(TT.cls)+'</b>':''})</span><small>2027 ${H?'해운대 본원':'사직'} 시간표 기준</small></h2>${ttH}
  <h2><i>${lt?4:3}</i>상담 메모</h2><div class="memo"></div>
